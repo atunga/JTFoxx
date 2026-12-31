@@ -5,7 +5,7 @@ const logo=`<a href="#/" class="logo" aria-label="AI Workforce home"><img alt=""
 const links={'implementation':'AI Implementation','training':'Team Training','institute':'Institute','about':'About Us','how-it-works':'How It Works'}
 const navigation=Object.entries(links).map(([key,label])=>`<a href="#/${key}">${label}</a>`).join('')
 const book=`<button class="cta" data-book>Book a Call ${out}</button>`
-const watch=`<button class="watch" data-film><span class="play">${svg('M7 4 20 12 7 20Z')}</span>Watch How It Works<span class="duration">0:25</span></button>`
+const watch=`<button class="watch" data-film><span class="play">${svg('M7 4 20 12 7 20Z')}</span>How It Works<span class="duration">0:25</span></button>`
 const tag=t=>`<span class="eyebrow">${t}</span>`
 const more=(url,text)=>`<a href="#/${url}" class="more">${text} ${arrow}</a>`
 $('.bar').innerHTML=logo+`<nav id="links" aria-label="Main">${navigation}</nav>`+book+`<button class="menu" aria-controls="links" aria-expanded="false" aria-label="Menu"><i></i><i></i></button>`
@@ -15,7 +15,7 @@ const divisions=[
  ['training','Get my team using AI','Give your people hands-on practice with the work they do every day.','Team Training'],
  ['institute','Learn to build and implement AI','Learn how to design AI agents and put them to work for a business.','AIWorkforce Institute']
 ]
-const choices=`<section class="light pad" id="divisions"><div class="wrap"><div class="center">${tag('Three ways to move forward')}<h2>What do you want AI to do for you?</h2></div>
+const choices=`<section class="light pad" id="divisions" tabindex="-1"><div class="wrap"><div class="center">${tag('Three ways to move forward')}<h2>What do you want AI to do for you?</h2></div>
 <div class="grid offers">${divisions.map(([id,title,desc,label])=>`<a class="offer lift" href="#/${id}"><div class="shot"><img loading="lazy" src="assets/${id}.jpg" alt=""></div><div class="offertext"><small>${label}</small><h3>${title}</h3><p>${desc}</p><span class="more">Explore ${id==='implementation'?'Implementation':id==='training'?'Team Training':'the Institute'} ${arrow}</span></div></a>`).join('')}</div></div></section>`
 const uses=[
  ['Sales','Keep inquiries and follow-ups moving.','A quote request comes in. AI pulls the order history and drafts a reply. Your rep checks the price and sends it.','M3 18 10 11 14 15 22 5M15 5h7v7'],
@@ -34,7 +34,7 @@ const leadership=(full=false)=>`<section class="pad people"><div class="wrap spl
 const closing=(title='Start with one business problem.',desc='Tell us what keeps coming back to you. We’ll look at where AI can help and what to do first.')=>`<section class="pad end center"><div class="wrap"><img src="assets/logo.webp" alt="" width="88"><h2>${title}</h2><p>${desc}</p>${book}</div></section>`
 const tracks=['M608 453 614 399 601 382 609 325 629 302 686 310 729 280 740 134','M726 470 730 422 772 387 774 339 822 302','M778 534 817 539 854 512 953 520 991 513','M748 650 788 659 840 737 907 751 922 807','M677 697 666 778 700 830 697 900','M552 642 485 631 428 673 321 693','M548 570 479 559 454 527 356 512','M557 479 518 474 475 419 372 353']
 const art=`<div class="art" aria-hidden="true"><img src="assets/hero.jpg" alt="" fetchpriority="high"><svg viewBox="0 0 1254 1254">${tracks.map((d,i)=>`<path d="${d}" pathLength="100" style="animation-delay:-${i*.73}s"/>`).join('')}</svg></div>`
-const home=()=>`<section class="hero"><div class="wrap stage"><div class="intro">${tag('The AI Implementation Company')}<h1>Make Your Business<br>Less Dependent<br><em>On You.</em></h1><p>We find what’s slowing your business down, build AI into the tools you use, and train your team to run it.</p><div class="actions">${book}${watch}</div></div>${art}<button class="motion" aria-label="Pause animation"></button></div></section>`+choices+applications+processBlock+leadership()+closing()
+const home=()=>stageMarkup()+choices+applications+processBlock+leadership()+closing()
 const courses='<a class="cta" href="https://aiworkforce.ai/institute" rel="noopener" target="_blank">View Training Options '+out+'</a>'
 const services={
  implementation:{
@@ -82,7 +82,7 @@ let paused=matchMedia('(prefers-reduced-motion: reduce)').matches
 function motion(){
  document.body.classList.toggle('paused',paused)
  const b=$('.motion')
- if(b){b.setAttribute('aria-label',paused?'Play animation':'Pause animation');b.innerHTML=paused?svg('M7 4 20 12 7 20Z'):svg('M9 6v12M15 6v12')}
+ if(b){b.title=paused?'Resume ambient motion':'Pause ambient motion';b.setAttribute('aria-label',b.title);b.innerHTML=paused?svg('M7 4 20 12 7 20Z'):svg('M9 6v12M15 6v12')}
 }
 document.addEventListener('click',e=>{
  const el=e.target.closest('a,button')
@@ -97,14 +97,16 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.open')){menu(false);$('.menu').focus()}})
 function render(){
  if(location.hash==='#main')return
+ stopStage?.();stopStage=null
  const id=location.hash.slice(2)
  for(const d of [booking,panel])if(d.open)closeDialog(d)
  menu(false)
  document.title='AIWorkforce.ai — '+(Object.hasOwn(links,id)?links[id]:'The AI Implementation Company')
  document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.hash===location.hash?'page':'false'))
  $('#main').innerHTML=Object.hasOwn(services,id)?service(id):id==='about'?about():id==='how-it-works'?how():home()
- motion();scrollTo(0,0)
+ motion();scrollTo(0,0);if($("#film"))stopStage=mountStage()
 }
 window.addEventListener('hashchange',()=>{render();$('#main').focus({preventScroll:true})})
-$('.skip').onclick=e=>{e.preventDefault();$('#main').focus()}
+$('.skip').onclick=e=>{e.preventDefault();const dest=$('#film')?$('#divisions'):$('#main');dest.focus({preventScroll:true});scrollTo(0,$('#film')?$('#film').offsetHeight-$('header').offsetHeight:0)}
 render()
+addEventListener('scroll',()=>$('header').classList.toggle('solid',scrollY>32),{passive:true})
